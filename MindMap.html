@@ -1,0 +1,1130 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mind Map — Miladi OS</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg: #e8eaed;
+  --grid: #d4d7dc;
+  --panel: #f0f2f5;
+  --panel-border: #c8ccd2;
+  --text: #1a1d23;
+  --muted: #6b7280;
+  --accent: #1c3d2e;
+  --accent-bright: #16a34a;
+  --font: 'Inter', system-ui, sans-serif;
+  --business: #16a34a;
+  --contenu: #7c3aed;
+  --perso: #2563eb;
+  --maison: #ea580c;
+  --admin: #64748b;
+  --business-light: #dcfce7;
+  --contenu-light: #ede9fe;
+  --perso-light: #dbeafe;
+  --maison-light: #ffedd5;
+  --admin-light: #f1f5f9;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font);
+  height: 100vh;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  user-select: none;
+}
+
+/* ── HEADER ── */
+header {
+  background: #1a1d23;
+  padding: 0 16px;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-shrink: 0;
+  border-bottom: 1px solid #2d3139;
+}
+.logo { width: 26px; height: 26px; background: var(--accent); border-radius: 6px; display: flex; align-items: center; justify-content: center; font-size: 13px; }
+header h1 { font-size: 13px; font-weight: 600; color: #f1f5f9; }
+header .sub { font-size: 11px; color: #64748b; }
+.header-actions { margin-left: auto; display: flex; gap: 6px; }
+
+.hbtn {
+  background: #2d3139;
+  border: 1px solid #3d4149;
+  border-radius: 5px;
+  color: #c8ccd2;
+  font-family: var(--font);
+  font-size: 11px;
+  font-weight: 500;
+  padding: 5px 10px;
+  cursor: pointer;
+  transition: all 0.12s;
+}
+.hbtn:hover { background: #3d4149; color: #f1f5f9; }
+.hbtn.green { background: var(--accent); border-color: var(--accent); color: #dcfce7; }
+.hbtn.green:hover { background: #16a34a; }
+
+/* ── TOOLBAR ── */
+.toolbar {
+  background: var(--panel);
+  border-bottom: 1px solid var(--panel-border);
+  padding: 0 16px;
+  height: 38px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+.tool-sep { width: 1px; height: 20px; background: var(--panel-border); margin: 0 4px; }
+.tbtn {
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 5px;
+  color: var(--muted);
+  font-family: var(--font);
+  font-size: 11px;
+  font-weight: 500;
+  padding: 4px 10px;
+  cursor: pointer;
+  display: flex; align-items: center; gap: 5px;
+  transition: all 0.12s;
+  height: 26px;
+}
+.tbtn:hover { background: var(--panel-border); color: var(--text); }
+.tbtn.active { background: #1a1d23; color: #f1f5f9; border-color: #1a1d23; }
+.tbtn.connect-active { background: #7c3aed; color: white; border-color: #7c3aed; }
+.tbtn svg { width: 12px; height: 12px; }
+
+.hint-bar {
+  margin-left: auto;
+  font-size: 11px;
+  color: var(--muted);
+  background: var(--panel-border);
+  padding: 3px 10px;
+  border-radius: 20px;
+}
+.hint-bar.connecting { background: #ede9fe; color: #7c3aed; font-weight: 600; }
+
+/* ── CANVAS ── */
+.canvas-wrap { flex: 1; position: relative; overflow: hidden; }
+canvas { position: absolute; top: 0; left: 0; }
+
+/* ── SIDEBAR ── */
+.sidebar {
+  position: absolute;
+  right: 0; top: 0; bottom: 0;
+  width: 240px;
+  background: var(--panel);
+  border-left: 1px solid var(--panel-border);
+  display: flex; flex-direction: column;
+  transform: translateX(100%);
+  transition: transform 0.18s ease;
+  z-index: 20;
+  box-shadow: -4px 0 16px rgba(0,0,0,0.08);
+}
+.sidebar.open { transform: translateX(0); }
+.sidebar-head {
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--panel-border);
+  display: flex; align-items: center; justify-content: space-between;
+}
+.sidebar-head h3 { font-size: 12px; font-weight: 600; }
+.sb-close { background: none; border: none; color: var(--muted); cursor: pointer; font-size: 14px; padding: 2px 6px; border-radius: 4px; }
+.sb-close:hover { background: var(--panel-border); }
+.sidebar-body { flex: 1; overflow-y: auto; padding: 10px; display: flex; flex-direction: column; gap: 4px; }
+.sb-cat { font-size: 10px; font-weight: 700; letter-spacing: 0.07em; text-transform: uppercase; color: var(--muted); padding: 8px 4px 4px; }
+.sb-item {
+  background: white;
+  border: 1px solid var(--panel-border);
+  border-radius: 7px;
+  padding: 8px 10px;
+  font-size: 11px;
+  cursor: pointer;
+  transition: all 0.12s;
+  display: flex; align-items: flex-start; gap: 7px;
+  line-height: 1.4;
+}
+.sb-item:hover { border-color: #a78bfa; box-shadow: 0 0 0 2px #ede9fe; }
+.sb-item.used { opacity: 0.4; cursor: default; }
+.sb-item.used:hover { border-color: var(--panel-border); box-shadow: none; }
+.sb-dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; margin-top: 3px; }
+
+/* ── CONTEXT MENU ── */
+.ctx {
+  position: fixed;
+  background: white;
+  border: 1px solid var(--panel-border);
+  border-radius: 8px;
+  padding: 5px;
+  min-width: 160px;
+  z-index: 100;
+  display: none;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+}
+.ctx.open { display: block; }
+.ctx-item {
+  padding: 7px 12px;
+  border-radius: 5px;
+  font-size: 12px;
+  cursor: pointer;
+  transition: background 0.1s;
+  color: var(--text);
+}
+.ctx-item:hover { background: var(--panel); }
+.ctx-item.red { color: #dc2626; }
+.ctx-item.red:hover { background: #fef2f2; }
+.ctx-sep { height: 1px; background: var(--panel-border); margin: 4px 0; }
+
+/* ── NODE INLINE EDIT ── */
+.node-edit {
+  position: fixed;
+  display: none;
+  z-index: 200;
+}
+.node-edit input {
+  background: white;
+  border: 2px solid #7c3aed;
+  border-radius: 7px;
+  color: var(--text);
+  font-family: var(--font);
+  font-size: 12px;
+  font-weight: 500;
+  padding: 6px 10px;
+  width: 200px;
+  text-align: center;
+  outline: none;
+  box-shadow: 0 0 0 3px #ede9fe, 0 4px 12px rgba(0,0,0,0.12);
+}
+
+/* ── LEGEND ── */
+.legend {
+  position: absolute;
+  bottom: 14px; left: 14px;
+  background: rgba(240,242,245,0.95);
+  border: 1px solid var(--panel-border);
+  border-radius: 8px;
+  padding: 9px 12px;
+  display: flex; flex-direction: column; gap: 5px;
+  z-index: 5;
+  backdrop-filter: blur(4px);
+}
+.leg-row { display: flex; align-items: center; gap: 7px; font-size: 11px; color: var(--muted); }
+.leg-dot { width: 8px; height: 8px; border-radius: 50%; }
+
+/* ── ZOOM ── */
+.zoom-controls {
+  position: absolute;
+  bottom: 14px; right: 14px;
+  display: flex; flex-direction: column; gap: 4px;
+  z-index: 5;
+}
+.zoom-btn {
+  width: 28px; height: 28px;
+  background: white;
+  border: 1px solid var(--panel-border);
+  border-radius: 6px;
+  font-size: 16px;
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  color: var(--text);
+  box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+  transition: all 0.1s;
+}
+.zoom-btn:hover { background: var(--panel); }
+
+/* ── TOAST ── */
+.toast {
+  position: absolute;
+  bottom: 14px; left: 50%; transform: translateX(-50%);
+  background: #1a1d23;
+  color: #f1f5f9;
+  border-radius: 20px;
+  padding: 7px 16px;
+  font-size: 12px;
+  z-index: 200;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.18s;
+  white-space: nowrap;
+}
+.toast.show { opacity: 1; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">🕸️</div>
+  <div>
+    <h1>Mind Map</h1>
+  </div>
+  <span class="sub">Miladi OS</span>
+  <div class="header-actions">
+    <a href="brain-dump.html" class="hbtn">← Brain Dump</a>
+    <button class="hbtn green" onclick="openSidebar()">+ Importer</button>
+    <button class="hbtn" onclick="addFreeNode()">+ Nœud libre</button>
+    <button class="hbtn" onclick="autoLayout()">⟳ Réorg.</button>
+    <button class="hbtn" onclick="clearAll()" style="color:#f87171">✕ Effacer</button>
+  </div>
+</header>
+
+<div class="toolbar">
+  <button class="tbtn active" id="btnSelect" onclick="setMode('select')">
+    <svg viewBox="0 0 12 12" fill="none"><path d="M2 1l7 5-4 1-1 4L2 1z" fill="currentColor"/></svg>
+    Sélectionner <span style="color:#9ca3af;font-size:10px">[S]</span>
+  </button>
+  <button class="tbtn" id="btnConnect" onclick="setMode('connect')">
+    <svg viewBox="0 0 12 12" fill="none"><circle cx="2" cy="6" r="1.5" fill="currentColor"/><circle cx="10" cy="6" r="1.5" fill="currentColor"/><path d="M3.5 6 Q6 3 8.5 6" stroke="currentColor" stroke-width="1.2" fill="none"/></svg>
+    Connecter <span style="color:#9ca3af;font-size:10px">[C]</span>
+  </button>
+  <button class="tbtn" id="btnPan" onclick="setMode('pan')">
+    <svg viewBox="0 0 12 12" fill="none"><path d="M6 1v10M1 6h10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+    Naviguer <span style="color:#9ca3af;font-size:10px">[P]</span>
+  </button>
+  <div class="tool-sep"></div>
+  <button class="tbtn" onclick="deleteSelected()" id="btnDelete" style="display:none;color:#dc2626">
+    ✕ Supprimer <span style="color:#9ca3af;font-size:10px">[Del]</span>
+  </button>
+  <div class="hint-bar" id="hintBar">Clique pour sélectionner · Double-clic pour renommer · Clic droit pour options</div>
+</div>
+
+<div class="canvas-wrap" id="canvasWrap">
+  <canvas id="cvs"></canvas>
+  <div class="legend">
+    <div class="leg-row"><div class="leg-dot" style="background:#16a34a"></div>Business</div>
+    <div class="leg-row"><div class="leg-dot" style="background:#7c3aed"></div>Contenu</div>
+    <div class="leg-row"><div class="leg-dot" style="background:#2563eb"></div>Perso</div>
+    <div class="leg-row"><div class="leg-dot" style="background:#ea580c"></div>Maison</div>
+    <div class="leg-row"><div class="leg-dot" style="background:#64748b"></div>Admin</div>
+  </div>
+  <div class="zoom-controls">
+    <button class="zoom-btn" onclick="zoomBy(0.15)">+</button>
+    <button class="zoom-btn" onclick="zoomBy(-0.15)">−</button>
+    <button class="zoom-btn" onclick="resetView()" style="font-size:11px">⌂</button>
+  </div>
+</div>
+
+<!-- SIDEBAR -->
+<div class="sidebar" id="sidebar">
+  <div class="sidebar-head">
+    <h3>Tâches du Brain Dump</h3>
+    <button class="sb-close" onclick="closeSidebar()">✕</button>
+  </div>
+  <div class="sidebar-body" id="sidebarBody"></div>
+</div>
+
+<!-- CONTEXT MENUS -->
+<div class="ctx" id="ctxNode">
+  <div class="ctx-item" onclick="ctxRename()">✎&nbsp; Renommer</div>
+  <div class="ctx-item" onclick="ctxStartConnect()">⟵&nbsp; Connecter à…</div>
+  <div class="ctx-sep"></div>
+  <div class="ctx-item red" onclick="deleteSelected()">✕&nbsp; Supprimer</div>
+</div>
+<div class="ctx" id="ctxEdge">
+  <div class="ctx-item red" onclick="deleteSelectedEdge()">✕&nbsp; Supprimer ce lien</div>
+</div>
+
+<!-- INLINE EDIT -->
+<div class="node-edit" id="nodeEdit">
+  <input id="nodeEditInput" type="text" onkeydown="handleEditKey(event)" onblur="commitEdit()">
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ─────────────────────────────────────────────
+// CONSTANTS & STATE
+// ─────────────────────────────────────────────
+const CAT = {
+  business: { color: '#16a34a', light: '#dcfce7', border: '#86efac', emoji: '💼' },
+  contenu:  { color: '#7c3aed', light: '#ede9fe', border: '#c4b5fd', emoji: '🎬' },
+  perso:    { color: '#2563eb', light: '#dbeafe', border: '#93c5fd', emoji: '💪' },
+  maison:   { color: '#ea580c', light: '#ffedd5', border: '#fdba74', emoji: '🏠' },
+  admin:    { color: '#64748b', light: '#f1f5f9', border: '#cbd5e1', emoji: '📋' },
+};
+
+let nodes = [];
+let edges = [];
+let mode = 'select';
+let scale = 1;
+let viewX = 0, viewY = 0;
+
+let selectedNode = null;
+let selectedEdge = null;
+let connectSrc = null;
+let dragging = null;
+let dragOffX = 0, dragOffY = 0;
+let isPanning = false;
+let panStart = null;
+let mouseX = 0, mouseY = 0;
+let editingNode = null;
+
+const cvs = document.getElementById('cvs');
+const ctx2 = cvs.getContext('2d');
+const wrap = document.getElementById('canvasWrap');
+
+// Node geometry constants
+const NODE_W = 160;
+const PORT_R = 6;
+
+// ─────────────────────────────────────────────
+// CANVAS SIZING
+// ─────────────────────────────────────────────
+function resize() {
+  cvs.width = wrap.clientWidth;
+  cvs.height = wrap.clientHeight;
+  draw();
+}
+window.addEventListener('resize', resize);
+resize();
+
+// ─────────────────────────────────────────────
+// PERSISTENCE
+// ─────────────────────────────────────────────
+function saveState() {
+  localStorage.setItem('miladi_mindmap', JSON.stringify({ nodes, edges }));
+}
+function loadState() {
+  try {
+    const s = localStorage.getItem('miladi_mindmap');
+    if (s) { const d = JSON.parse(s); nodes = d.nodes || []; edges = d.edges || []; }
+  } catch(e) {}
+}
+
+loadState();
+if (nodes.length === 0) seedFromDump();
+centerView();
+draw();
+
+function seedFromDump() {
+  try {
+    const items = JSON.parse(localStorage.getItem('miladi_items') || '[]');
+    items.forEach((item, i) => {
+      const col = i % 4, row = Math.floor(i / 4);
+      nodes.push(makeNode(item.text, item.cat, 80 + col * 220, 60 + row * 120, item.id));
+    });
+    saveState();
+  } catch(e) {}
+}
+
+function makeNode(text, cat, x, y, sourceId) {
+  return { id: Date.now() + Math.random(), text: text || 'Nouveau', cat: cat || 'business', x, y, sourceId: sourceId || null, done: false };
+}
+
+// ─────────────────────────────────────────────
+// NODE GEOMETRY
+// ─────────────────────────────────────────────
+function nodeHeight(node) {
+  ctx2.font = '600 12px Inter, system-ui, sans-serif';
+  const words = node.text.split(' ');
+  let lines = [], line = '';
+  words.forEach(w => {
+    const t = line ? line + ' ' + w : w;
+    if (ctx2.measureText(t).width > NODE_W - 28) { if (line) lines.push(line); line = w; }
+    else line = t;
+  });
+  if (line) lines.push(line);
+  if (lines.length > 4) lines.length = 4;
+  return Math.max(52, lines.length * 18 + 28);
+}
+
+function getLines(node) {
+  ctx2.font = '600 12px Inter, system-ui, sans-serif';
+  const words = node.text.split(' ');
+  let lines = [], line = '';
+  words.forEach(w => {
+    const t = line ? line + ' ' + w : w;
+    if (ctx2.measureText(t).width > NODE_W - 28) { if (line) lines.push(line); line = w; }
+    else line = t;
+  });
+  if (line) lines.push(line);
+  if (lines.length > 4) { lines.length = 4; lines[3] = lines[3].slice(0,-1) + '…'; }
+  return lines;
+}
+
+// Port positions (world coords)
+function portOut(node) { return { x: node.x + NODE_W, y: node.y + nodeHeight(node) / 2 }; }
+function portIn(node)  { return { x: node.x, y: node.y + nodeHeight(node) / 2 }; }
+
+// ─────────────────────────────────────────────
+// COORDINATE HELPERS
+// ─────────────────────────────────────────────
+function toWorld(px, py) {
+  return { x: (px - viewX) / scale, y: (py - viewY) / scale };
+}
+function toScreen(wx, wy) {
+  return { x: wx * scale + viewX, y: wy * scale + viewY };
+}
+
+// ─────────────────────────────────────────────
+// HIT TESTING
+// ─────────────────────────────────────────────
+function hitNode(px, py) {
+  const w = toWorld(px, py);
+  for (let i = nodes.length - 1; i >= 0; i--) {
+    const n = nodes[i];
+    const h = nodeHeight(n);
+    if (w.x >= n.x && w.x <= n.x + NODE_W && w.y >= n.y && w.y <= n.y + h) return n;
+  }
+  return null;
+}
+
+function hitPort(px, py) {
+  // returns { node, type: 'in'|'out' }
+  const w = toWorld(px, py);
+  for (const n of nodes) {
+    const po = portOut(n), pi = portIn(n);
+    if (dist(w.x, w.y, po.x, po.y) < PORT_R + 4) return { node: n, type: 'out' };
+    if (dist(w.x, w.y, pi.x, pi.y) < PORT_R + 4) return { node: n, type: 'in' };
+  }
+  return null;
+}
+
+function hitEdge(px, py) {
+  const w = toWorld(px, py);
+  for (const e of edges) {
+    const a = nodes.find(n => n.id === e.from);
+    const b = nodes.find(n => n.id === e.to);
+    if (!a || !b) continue;
+    const p0 = portOut(a), p3 = portIn(b);
+    const cp = bezierCPs(p0, p3);
+    for (let t = 0; t <= 1; t += 0.04) {
+      const pt = cubicBezierPoint(p0, cp[0], cp[1], p3, t);
+      if (dist(w.x, w.y, pt.x, pt.y) < 7 / scale) return e;
+    }
+  }
+  return null;
+}
+
+function dist(x1, y1, x2, y2) { return Math.sqrt((x2-x1)**2 + (y2-y1)**2); }
+
+// ─────────────────────────────────────────────
+// BÉZIER HELPERS
+// ─────────────────────────────────────────────
+function bezierCPs(p0, p3) {
+  const dx = Math.abs(p3.x - p0.x) * 0.5;
+  return [{ x: p0.x + dx, y: p0.y }, { x: p3.x - dx, y: p3.y }];
+}
+
+function cubicBezierPoint(p0, p1, p2, p3, t) {
+  const mt = 1 - t;
+  return {
+    x: mt*mt*mt*p0.x + 3*mt*mt*t*p1.x + 3*mt*t*t*p2.x + t*t*t*p3.x,
+    y: mt*mt*mt*p0.y + 3*mt*mt*t*p1.y + 3*mt*t*t*p2.y + t*t*t*p3.y,
+  };
+}
+
+// ─────────────────────────────────────────────
+// DRAW
+// ─────────────────────────────────────────────
+function draw() {
+  const W = cvs.width, H = cvs.height;
+  ctx2.clearRect(0, 0, W, H);
+
+  // Background
+  ctx2.fillStyle = '#e8eaed';
+  ctx2.fillRect(0, 0, W, H);
+
+  // Grid — dot grid (DaVinci style)
+  ctx2.save();
+  const gs = 24 * scale;
+  const ox = ((viewX % gs) + gs) % gs;
+  const oy = ((viewY % gs) + gs) % gs;
+  ctx2.fillStyle = '#c4c8cf';
+  for (let x = ox; x < W; x += gs) {
+    for (let y = oy; y < H; y += gs) {
+      ctx2.beginPath();
+      ctx2.arc(x, y, 1, 0, Math.PI * 2);
+      ctx2.fill();
+    }
+  }
+  ctx2.restore();
+
+  ctx2.save();
+  ctx2.translate(viewX, viewY);
+  ctx2.scale(scale, scale);
+
+  // Draw edges
+  edges.forEach(e => drawEdge(e));
+
+  // Preview wire while connecting
+  if (connectSrc && mode === 'connect') {
+    const n = nodes.find(n => n.id === connectSrc);
+    if (n) {
+      const p0 = portOut(n);
+      const pw = toWorld(mouseX, mouseY);
+      const cp = bezierCPs(p0, pw);
+      ctx2.save();
+      ctx2.beginPath();
+      ctx2.moveTo(p0.x, p0.y);
+      ctx2.bezierCurveTo(cp[0].x, cp[0].y, cp[1].x, cp[1].y, pw.x, pw.y);
+      ctx2.strokeStyle = '#7c3aed';
+      ctx2.lineWidth = 2 / scale;
+      ctx2.setLineDash([5/scale, 4/scale]);
+      ctx2.stroke();
+      ctx2.setLineDash([]);
+      ctx2.restore();
+    }
+  }
+
+  // Draw nodes
+  nodes.forEach(n => drawNode(n));
+
+  ctx2.restore();
+}
+
+function drawEdge(e) {
+  const a = nodes.find(n => n.id === e.from);
+  const b = nodes.find(n => n.id === e.to);
+  if (!a || !b) return;
+  const p0 = portOut(a), p3 = portIn(b);
+  const [cp1, cp2] = bezierCPs(p0, p3);
+  const isSelected = selectedEdge && selectedEdge.from === e.from && selectedEdge.to === e.to;
+
+  ctx2.save();
+  // Shadow for selected
+  if (isSelected) {
+    ctx2.shadowColor = '#7c3aed';
+    ctx2.shadowBlur = 8;
+  }
+
+  // Main wire
+  ctx2.beginPath();
+  ctx2.moveTo(p0.x, p0.y);
+  ctx2.bezierCurveTo(cp1.x, cp1.y, cp2.x, cp2.y, p3.x, p3.y);
+  ctx2.strokeStyle = isSelected ? '#7c3aed' : '#94a3b8';
+  ctx2.lineWidth = isSelected ? 2.5 / scale : 1.5 / scale;
+  ctx2.stroke();
+
+  // Arrow at destination
+  const t = 0.96;
+  const pt = cubicBezierPoint(p0, cp1, cp2, p3, t);
+  const pt2 = cubicBezierPoint(p0, cp1, cp2, p3, 0.92);
+  const angle = Math.atan2(p3.y - pt2.y, p3.x - pt2.x);
+  const arrowSize = 8 / scale;
+  ctx2.beginPath();
+  ctx2.moveTo(p3.x, p3.y);
+  ctx2.lineTo(p3.x - arrowSize * Math.cos(angle - 0.4), p3.y - arrowSize * Math.sin(angle - 0.4));
+  ctx2.lineTo(p3.x - arrowSize * Math.cos(angle + 0.4), p3.y - arrowSize * Math.sin(angle + 0.4));
+  ctx2.closePath();
+  ctx2.fillStyle = isSelected ? '#7c3aed' : '#94a3b8';
+  ctx2.fill();
+
+  ctx2.shadowBlur = 0;
+  ctx2.restore();
+}
+
+function drawNode(node) {
+  const c = CAT[node.cat] || CAT.admin;
+  const h = nodeHeight(node);
+  const lines = getLines(node);
+  const isSel = selectedNode && selectedNode.id === node.id;
+  const isConnSrc = connectSrc === node.id;
+
+  ctx2.save();
+
+  // Drop shadow
+  ctx2.shadowColor = isSel ? c.color : 'rgba(0,0,0,0.12)';
+  ctx2.shadowBlur = isSel ? 12 / scale : 6 / scale;
+  ctx2.shadowOffsetY = isSel ? 0 : 2 / scale;
+
+  // Node body
+  ctx2.beginPath();
+  roundRect2(ctx2, node.x, node.y, NODE_W, h, 8 / scale);
+  ctx2.fillStyle = 'white';
+  ctx2.fill();
+  ctx2.strokeStyle = isSel ? c.color : isConnSrc ? '#7c3aed' : '#d1d5db';
+  ctx2.lineWidth = (isSel || isConnSrc) ? 2 / scale : 1 / scale;
+  ctx2.stroke();
+
+  ctx2.shadowBlur = 0; ctx2.shadowOffsetY = 0;
+
+  // Color bar (left edge)
+  ctx2.beginPath();
+  ctx2.moveTo(node.x + 6/scale, node.y + 8/scale);
+  ctx2.lineTo(node.x + 6/scale, node.y + h - 8/scale);
+  ctx2.strokeStyle = c.color;
+  ctx2.lineWidth = 3 / scale;
+  ctx2.lineCap = 'round';
+  ctx2.stroke();
+
+  // Text
+  ctx2.font = `${node.done ? '400' : '500'} ${12/scale}px Inter, system-ui, sans-serif`;
+  ctx2.fillStyle = node.done ? '#9ca3af' : '#1a1d23';
+  ctx2.textAlign = 'center';
+  ctx2.textBaseline = 'middle';
+  const textX = node.x + NODE_W / 2 + 4 / scale;
+  const startY = node.y + h / 2 - (lines.length - 1) * (9 / scale);
+  lines.forEach((l, i) => {
+    if (node.done) {
+      // strikethrough
+      const tw = ctx2.measureText(l).width;
+      ctx2.fillText(l, textX, startY + i * (18/scale));
+      ctx2.beginPath();
+      ctx2.moveTo(textX - tw/2, startY + i*(18/scale));
+      ctx2.lineTo(textX + tw/2, startY + i*(18/scale));
+      ctx2.strokeStyle = '#9ca3af';
+      ctx2.lineWidth = 1/scale;
+      ctx2.stroke();
+    } else {
+      ctx2.fillText(l, textX, startY + i * (18/scale));
+    }
+  });
+
+  // Category label (top right, tiny)
+  ctx2.font = `500 ${9/scale}px Inter, system-ui, sans-serif`;
+  ctx2.fillStyle = c.color;
+  ctx2.textAlign = 'right';
+  ctx2.textBaseline = 'top';
+  ctx2.fillText(c.emoji, node.x + NODE_W - 6/scale, node.y + 5/scale);
+
+  // ── PORTS ──
+  // Output port (right)
+  const po = portOut(node);
+  ctx2.beginPath();
+  ctx2.arc(po.x, po.y, PORT_R/scale, 0, Math.PI*2);
+  ctx2.fillStyle = isConnSrc ? '#7c3aed' : (isSel ? c.color : '#e5e7eb');
+  ctx2.fill();
+  ctx2.strokeStyle = isConnSrc ? '#7c3aed' : (isSel ? c.color : '#9ca3af');
+  ctx2.lineWidth = 1.5/scale;
+  ctx2.stroke();
+
+  // Input port (left)
+  const pi = portIn(node);
+  ctx2.beginPath();
+  ctx2.arc(pi.x, pi.y, PORT_R/scale, 0, Math.PI*2);
+  ctx2.fillStyle = '#e5e7eb';
+  ctx2.fill();
+  ctx2.strokeStyle = '#9ca3af';
+  ctx2.lineWidth = 1.5/scale;
+  ctx2.stroke();
+
+  // Done checkmark
+  if (node.done) {
+    ctx2.font = `${14/scale}px sans-serif`;
+    ctx2.fillStyle = '#16a34a';
+    ctx2.textAlign = 'left';
+    ctx2.textBaseline = 'top';
+    ctx2.fillText('✓', node.x + 12/scale, node.y + 5/scale);
+  }
+
+  ctx2.restore();
+}
+
+function roundRect2(ctx, x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.lineTo(x + w - r, y);
+  ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+  ctx.lineTo(x + w, y + h - r);
+  ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+  ctx.lineTo(x + r, y + h);
+  ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+  ctx.lineTo(x, y + r);
+  ctx.quadraticCurveTo(x, y, x + r, y);
+  ctx.closePath();
+}
+
+// ─────────────────────────────────────────────
+// MOUSE EVENTS
+// ─────────────────────────────────────────────
+cvs.addEventListener('mousemove', e => {
+  const r = cvs.getBoundingClientRect();
+  mouseX = e.clientX - r.left;
+  mouseY = e.clientY - r.top;
+
+  if (dragging) {
+    const w = toWorld(mouseX - dragOffX, mouseY - dragOffY);
+    dragging.x = w.x;
+    dragging.y = w.y;
+    draw(); return;
+  }
+  if (isPanning) {
+    viewX += mouseX - panStart.x;
+    viewY += mouseY - panStart.y;
+    panStart = { x: mouseX, y: mouseY };
+    draw(); return;
+  }
+  if (connectSrc && mode === 'connect') { draw(); return; }
+
+  // Cursor
+  const hn = hitNode(mouseX, mouseY);
+  const hp = hitPort(mouseX, mouseY);
+  if (hp) cvs.style.cursor = 'crosshair';
+  else if (hn) cvs.style.cursor = mode === 'connect' ? 'crosshair' : 'grab';
+  else cvs.style.cursor = mode === 'pan' ? 'grab' : 'default';
+});
+
+cvs.addEventListener('mousedown', e => {
+  if (e.button !== 0) return;
+  closeCtx();
+  const r = cvs.getBoundingClientRect();
+  const px = e.clientX - r.left, py = e.clientY - r.top;
+
+  // Connect mode
+  if (mode === 'connect') {
+    const hp = hitPort(px, py);
+    const hn = hitNode(px, py);
+    const target = (hp && hp.type === 'out') ? hp.node : hn;
+
+    if (target) {
+      if (!connectSrc) {
+        connectSrc = target.id;
+        updateHint();
+        draw();
+      } else if (connectSrc !== target.id) {
+        const exists = edges.findIndex(e2 =>
+          (e2.from === connectSrc && e2.to === target.id) ||
+          (e2.from === target.id && e2.to === connectSrc)
+        );
+        if (exists >= 0) {
+          edges.splice(exists, 1);
+          toast('Lien supprimé');
+        } else {
+          edges.push({ from: connectSrc, to: target.id });
+          toast('Lien créé !');
+        }
+        connectSrc = null;
+        saveState(); draw();
+        updateHint();
+      } else {
+        connectSrc = null;
+        draw(); updateHint();
+      }
+    } else {
+      // Click on empty → cancel connect
+      connectSrc = null;
+      draw(); updateHint();
+    }
+    return;
+  }
+
+  // Pan mode
+  if (mode === 'pan') {
+    isPanning = true; panStart = { x: px, y: py };
+    return;
+  }
+
+  // Select mode
+  const hp = hitPort(px, py);
+  if (hp) {
+    // Clicking a port in select mode → switch to connect
+    setMode('connect');
+    connectSrc = hp.node.id;
+    updateHint();
+    draw(); return;
+  }
+
+  const hn = hitNode(px, py);
+  if (hn) {
+    selectedNode = hn; selectedEdge = null;
+    showDeleteBtn(true);
+    const sw = toWorld(px, py);
+    dragOffX = (sw.x - hn.x) * scale;
+    dragOffY = (sw.y - hn.y) * scale;
+    dragging = hn;
+    draw();
+  } else {
+    const he = hitEdge(px, py);
+    if (he) {
+      selectedEdge = he; selectedNode = null;
+      showDeleteBtn(true);
+      draw();
+    } else {
+      selectedNode = null; selectedEdge = null;
+      showDeleteBtn(false);
+      isPanning = true; panStart = { x: px, y: py };
+      draw();
+    }
+  }
+});
+
+cvs.addEventListener('mouseup', () => {
+  if (dragging) { saveState(); }
+  dragging = null;
+  isPanning = false;
+  panStart = null;
+});
+
+cvs.addEventListener('dblclick', e => {
+  const r = cvs.getBoundingClientRect();
+  const px = e.clientX - r.left, py = e.clientY - r.top;
+  const hn = hitNode(px, py);
+  if (hn) openEdit(hn, e.clientX, e.clientY);
+});
+
+cvs.addEventListener('contextmenu', e => {
+  e.preventDefault();
+  const r = cvs.getBoundingClientRect();
+  const px = e.clientX - r.left, py = e.clientY - r.top;
+  const hn = hitNode(px, py);
+  const he = !hn ? hitEdge(px, py) : null;
+  if (hn) {
+    selectedNode = hn; selectedEdge = null; draw();
+    showCtx('ctxNode', e.clientX, e.clientY);
+  } else if (he) {
+    selectedEdge = he; selectedNode = null; draw();
+    showCtx('ctxEdge', e.clientX, e.clientY);
+  }
+});
+
+// Scroll to zoom
+cvs.addEventListener('wheel', e => {
+  e.preventDefault();
+  const r = cvs.getBoundingClientRect();
+  const px = e.clientX - r.left, py = e.clientY - r.top;
+  const delta = -e.deltaY * 0.001;
+  const newScale = Math.max(0.2, Math.min(3, scale + delta * scale));
+  viewX = px - (px - viewX) * (newScale / scale);
+  viewY = py - (py - viewY) * (newScale / scale);
+  scale = newScale;
+  draw();
+}, { passive: false });
+
+// ─────────────────────────────────────────────
+// CONTEXT MENU
+// ─────────────────────────────────────────────
+function showCtx(id, x, y) {
+  closeCtx();
+  const m = document.getElementById(id);
+  m.style.left = Math.min(x, window.innerWidth - 170) + 'px';
+  m.style.top = Math.min(y, window.innerHeight - 120) + 'px';
+  m.classList.add('open');
+  setTimeout(() => document.addEventListener('click', closeCtx, { once: true }), 10);
+}
+function closeCtx() {
+  document.querySelectorAll('.ctx').forEach(m => m.classList.remove('open'));
+}
+function ctxRename() { if (selectedNode) { const n = selectedNode; openEdit(n, n.x * scale + viewX + NODE_W*scale/2, n.y * scale + viewY); } }
+function ctxStartConnect() {
+  if (!selectedNode) return;
+  setMode('connect');
+  connectSrc = selectedNode.id;
+  updateHint();
+  draw();
+}
+function deleteSelected() {
+  if (selectedNode) {
+    edges = edges.filter(e => e.from !== selectedNode.id && e.to !== selectedNode.id);
+    nodes = nodes.filter(n => n.id !== selectedNode.id);
+    selectedNode = null;
+    showDeleteBtn(false);
+    saveState(); draw();
+  } else if (selectedEdge) {
+    deleteSelectedEdge();
+  }
+}
+function deleteSelectedEdge() {
+  if (!selectedEdge) return;
+  edges = edges.filter(e => !(e.from === selectedEdge.from && e.to === selectedEdge.to));
+  selectedEdge = null;
+  showDeleteBtn(false);
+  saveState(); draw();
+}
+
+// ─────────────────────────────────────────────
+// INLINE EDIT
+// ─────────────────────────────────────────────
+function openEdit(node, cx, cy) {
+  editingNode = node;
+  const el = document.getElementById('nodeEdit');
+  const inp = document.getElementById('nodeEditInput');
+  el.style.display = 'block';
+  el.style.left = (cx - 100) + 'px';
+  el.style.top = (cy - 18) + 'px';
+  inp.value = node.text;
+  inp.focus(); inp.select();
+}
+function handleEditKey(e) {
+  if (e.key === 'Enter') commitEdit();
+  if (e.key === 'Escape') { document.getElementById('nodeEdit').style.display = 'none'; editingNode = null; }
+}
+function commitEdit() {
+  if (!editingNode) return;
+  const v = document.getElementById('nodeEditInput').value.trim();
+  if (v) editingNode.text = v;
+  document.getElementById('nodeEdit').style.display = 'none';
+  editingNode = null;
+  saveState(); draw();
+}
+
+// ─────────────────────────────────────────────
+// MODES
+// ─────────────────────────────────────────────
+function setMode(m) {
+  mode = m;
+  if (m !== 'connect') { connectSrc = null; }
+  ['select','connect','pan'].forEach(mm => {
+    const id = 'btn' + mm.charAt(0).toUpperCase() + mm.slice(1);
+    const btn = document.getElementById(id);
+    btn.classList.remove('active','connect-active');
+    if (mm === m) btn.classList.add(m === 'connect' ? 'connect-active' : 'active');
+  });
+  updateHint();
+  draw();
+}
+
+function updateHint() {
+  const bar = document.getElementById('hintBar');
+  const hints = {
+    select: 'Clique pour sélectionner · Double-clic pour renommer · Clic droit pour options · Clique un port pour connecter',
+    pan: 'Clique et glisse pour naviguer · Scroll pour zoomer',
+  };
+  if (mode === 'connect') {
+    if (!connectSrc) {
+      bar.textContent = 'Clique le port de sortie (▶) d\'un nœud source…';
+      bar.className = 'hint-bar connecting';
+    } else {
+      bar.textContent = 'Clique le nœud cible — Échap ou clic vide pour annuler';
+      bar.className = 'hint-bar connecting';
+    }
+  } else {
+    bar.textContent = hints[mode] || '';
+    bar.className = 'hint-bar';
+  }
+}
+
+function showDeleteBtn(show) {
+  document.getElementById('btnDelete').style.display = show ? 'flex' : 'none';
+}
+
+// ─────────────────────────────────────────────
+// ADD / LAYOUT / VIEW
+// ─────────────────────────────────────────────
+function addFreeNode() {
+  const text = prompt('Nom du nœud :');
+  if (!text) return;
+  const catList = Object.keys(CAT);
+  const cat = prompt('Catégorie :\n' + catList.join(' / ')) || 'business';
+  const w = toWorld(cvs.width/2, cvs.height/2);
+  nodes.push(makeNode(text.trim(), catList.includes(cat) ? cat : 'business', w.x - NODE_W/2, w.y - 40));
+  saveState(); draw();
+}
+
+function autoLayout() {
+  const catOrder = ['business','contenu','perso','maison','admin'];
+  catOrder.forEach((cat, ci) => {
+    const cn = nodes.filter(n => n.cat === cat);
+    cn.forEach((n, i) => {
+      n.x = ci * 240 + 40;
+      n.y = i * 130 + 40;
+    });
+  });
+  saveState(); centerView(); draw();
+}
+
+function centerView() {
+  if (nodes.length === 0) { viewX = 60; viewY = 60; scale = 1; return; }
+  const xs = nodes.map(n => n.x), ys = nodes.map(n => n.y);
+  const minX = Math.min(...xs), maxX = Math.max(...xs) + NODE_W;
+  const minY = Math.min(...ys), maxY = Math.max(...ys) + 80;
+  const cw = cvs.width || 800, ch = cvs.height || 600;
+  scale = Math.min(1.2, Math.min((cw - 80) / (maxX - minX + 1), (ch - 80) / (maxY - minY + 1)));
+  viewX = cw/2 - ((minX + maxX)/2) * scale;
+  viewY = ch/2 - ((minY + maxY)/2) * scale;
+}
+
+function resetView() { centerView(); draw(); }
+function zoomBy(delta) {
+  const newScale = Math.max(0.2, Math.min(3, scale + delta));
+  const cx = cvs.width/2, cy = cvs.height/2;
+  viewX = cx - (cx - viewX) * (newScale / scale);
+  viewY = cy - (cy - viewY) * (newScale / scale);
+  scale = newScale;
+  draw();
+}
+
+function clearAll() {
+  if (!confirm('Effacer tous les nœuds et liens ?')) return;
+  nodes = []; edges = []; selectedNode = null; selectedEdge = null;
+  showDeleteBtn(false);
+  saveState(); draw();
+}
+
+// ─────────────────────────────────────────────
+// SIDEBAR
+// ─────────────────────────────────────────────
+function openSidebar() {
+  const body = document.getElementById('sidebarBody');
+  body.innerHTML = '';
+  let items = [];
+  try { items = JSON.parse(localStorage.getItem('miladi_items') || '[]'); } catch(e) {}
+
+  if (!items.length) {
+    body.innerHTML = '<div style="font-size:12px;color:#6b7280;padding:8px">Aucune tâche dans le Brain Dump.<br><a href="brain-dump.html" style="color:#7c3aed">Ouvrir →</a></div>';
+  } else {
+    const cats = [...new Set(items.map(i => i.cat))];
+    cats.forEach(cat => {
+      const c = CAT[cat] || CAT.admin;
+      const title = document.createElement('div');
+      title.className = 'sb-cat';
+      title.textContent = c.emoji + ' ' + cat;
+      body.appendChild(title);
+      items.filter(i => i.cat === cat).forEach(item => {
+        const used = nodes.some(n => n.sourceId === item.id);
+        const div = document.createElement('div');
+        div.className = 'sb-item' + (used ? ' used' : '');
+        div.innerHTML = `<div class="sb-dot" style="background:${c.color}"></div><span>${item.text}</span>${used ? '<span style="margin-left:auto;color:#9ca3af;font-size:10px">✓</span>' : ''}`;
+        if (!used) {
+          div.onclick = () => {
+            const w = toWorld(cvs.width/2 + (Math.random()-0.5)*200, cvs.height/2 + (Math.random()-0.5)*160);
+            nodes.push(makeNode(item.text, item.cat, w.x, w.y, item.id));
+            saveState(); draw();
+            closeSidebar();
+            toast('Nœud ajouté : ' + item.text.slice(0, 28));
+          };
+        }
+        body.appendChild(div);
+      });
+    });
+  }
+  document.getElementById('sidebar').classList.add('open');
+}
+function closeSidebar() { document.getElementById('sidebar').classList.remove('open'); }
+
+// ─────────────────────────────────────────────
+// KEYBOARD
+// ─────────────────────────────────────────────
+document.addEventListener('keydown', e => {
+  if (document.getElementById('nodeEdit').style.display !== 'none') return;
+  const tag = document.activeElement.tagName;
+  if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+
+  if (e.key === 'Escape') {
+    connectSrc = null;
+    if (mode === 'connect') setMode('select');
+    selectedNode = null; selectedEdge = null;
+    showDeleteBtn(false);
+    draw(); updateHint();
+  }
+  if (e.key === 'Delete' || e.key === 'Backspace') deleteSelected();
+  if (e.key === 's' || e.key === 'S') setMode('select');
+  if (e.key === 'c' || e.key === 'C') setMode('connect');
+  if (e.key === 'p' || e.key === 'P') setMode('pan');
+  if ((e.key === '0') ) resetView();
+});
+
+// ─────────────────────────────────────────────
+// TOAST
+// ─────────────────────────────────────────────
+let toastTimer;
+function toast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 2000);
+}
+
+draw();
+</script>
+</body>
+</html>
